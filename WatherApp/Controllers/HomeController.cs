@@ -11,19 +11,29 @@ namespace WatherApp.Controllers
         private readonly MotorAdviceService _motorAdvice;
         private readonly ILogger<HomeController> _logger;
         private readonly WeatherService _weatherService;
-        public HomeController(ILogger<HomeController> logger, WeatherService weatherService, MotorAdviceService motorAdvice)
+        private readonly IConfiguration _configuration;
+        public HomeController(ILogger<HomeController> logger, WeatherService weatherService, MotorAdviceService motorAdvice, IConfiguration configuration)
         {
             _logger = logger;
             _weatherService = weatherService;
             _motorAdvice = motorAdvice;
+            _configuration = configuration;
         }
 
         public async Task<IActionResult> Index()
         {
+            // API anahtari koda yazilmaz; user-secrets veya ortam degiskeninden okunur (README'ye bak)
+            var apiKey = _configuration["OpenWeather:ApiKey"];
+            if (string.IsNullOrWhiteSpace(apiKey))
+            {
+                ViewBag.ErrorMessage = "OpenWeather API anahtari ayarlanmamis. README'deki kurulum adimlarina bak.";
+                return View("Error");
+            }
+
             var request = new OpenWeatherRequest
             {
-                City = "Kahramanmaras",
-                ApiKey = "521e88579d6daa2e9424d791a334c6f6",
+                City = _configuration["OpenWeather:City"] ?? "Kahramanmaras",
+                ApiKey = apiKey,
                 Units = "metric",
                 Language = "tr",
             };
